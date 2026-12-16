@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Щоденник ДЗ">
+  <title>Щоденник ДЗ</title>
+  <style>
+    :root {
+      --bg: #F2F2F7;
+      --surface: #FFFFFF;
+      --surface-secondary: #E5E5EA;
+      --text: #000000;
+      --text-secondary: #8E8E93;
+      --accent: #007AFF;
+      --accent-soft: rgba(0, 122, 255, 0.12);
+      --border: rgba(60, 60, 67, 0.12);
+      --danger: #FF3B30;
+      --success: #34C759;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #000000;
+        --surface: #1C1C1E;
+        --surface-secondary: #2C2C2E;
+        --text: #FFFFFF;
+        --text-secondary: #8E8E93;
+        --accent: #0A84FF;
+        --accent-soft: rgba(10, 132, 255, 0.18);
+        --border: rgba(255, 255, 255, 0.12);
+        --danger: #FF453A;
+        --success: #30D158;
+        --shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      padding-bottom: 95px;
+      transition: background-color 0.2s, color 0.2s;
+    }
+
+    /* Header & Top Date Strip */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: color-mix(in srgb, var(--bg) 85%, transparent);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px 12px;
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .header-title {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.4px;
+    }
+
+    .header-month {
+      font-size: 14px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .icon-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--accent);
+      border-radius: 50%;
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .week-strip {
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .week-strip::-webkit-scrollbar { display: none; }
+
+    .day-pill {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      min-width: 44px;
+      cursor: pointer;
+      padding: 4px 0;
+    }
+
+    .day-name {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+
+    .day-circle {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      font-weight: 600;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      position: relative;
+      transition: all 0.2s ease;
+    }
+
+    .day-pill.active .day-circle {
+      background: var(--accent);
+      color: #FFFFFF;
+      border-color: var(--accent);
+      transform: scale(1.06);
+    }
+
+    .day-pill.active .day-name {
+      color: var(--accent);
+    }
+
+    .day-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--accent);
+      position: absolute;
+      bottom: 3px;
+    }
+
+    .day-pill.active .day-dot {
+      background: #FFFFFF;
+    }
+
+    /* Main Content */
+    main {
+      padding: 16px;
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      font-size: 17px;
+      font-weight: 600;
+    }
+
+    .btn-small {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: none;
+      border-radius: 20px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Lesson & Homework Cards */
+    .lesson-card {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+
+    .lesson-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .lesson-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 700;
+      margin-right: 8px;
+    }
+
+    .lesson-subject {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .lesson-time {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .hw-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    .hw-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 15px;
+      line-height: 1.4;
+    }
+
+    .hw-checkbox {
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      border: 2px solid var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .hw-item.done .hw-checkbox {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .hw-item.done .hw-text {
+      text-decoration: line-through;
+      color: var(--text-secondary);
+    }
+
+    .hw-text {
+      flex: 1;
+      word-break: break-word;
+    }
+
+    .hw-del {
+      color: var(--text-secondary);
+      background: none;
+      border: none;
+      font-size: 16px;
+      cursor: pointer;
+      padding: 0 4px;
+    }
+
+    .no-hw {
+      font-size: 13px;
+      color: var(--text-secondary);
+      font-style: italic;
+    }
+
+    /* Extra / Unscheduled Homework */
+    .extra-card {
+      border-left: 4px solid var(--accent);
+    }
+
+    /* Bottom Navigation */
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 10px 0 22px;
+      z-index: 30;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .nav-item.active {
+      color: var(--accent);
+    }
+
+    .nav-icon {
+      font-size: 20px;
+    }
+
+    /* Views */
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* AI Parser Window */
+    .ai-box {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 140px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      font-size: 15px;
+      resize: vertical;
+      margin: 10px 0;
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--accent);
+      color: #FFFFFF;
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 13px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.6;
+    }
+
+    /* Calendar Grid */
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      background: var(--surface);
+      padding: 14px;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+    }
+
+    .cal-head {
+      text-align: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      padding-bottom: 6px;
+    }
+
+    .cal-cell {
+      aspect-ratio: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .cal-cell.selected {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .cal-cell.has-task::after {
+      content: "";
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--accent);
+      position: absolute;
+      bottom: 4px;
+    }
+
+    .cal-cell.selected.has-task::after {
+      background: #fff;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: 50;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      background: var(--surface);
+      width: 100%;
+      max-width: 600px;
+      border-radius: 22px 22px 0 0;
+      padding: 20px 18px 34px;
+      max-height: 85vh;
+      overflow-y: auto;
+    }
+
+    .input-field {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 11px 12px;
+      font-size: 15px;
+      margin-bottom: 10px;
+    }
+
+    .sched-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 8px;
+      align-items: center;
+    }
+
+    .parsed-preview {
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .preview-card {
+      background: var(--bg);
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      font-size: 14px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-right: 6px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Header with Date Circles -->
+  <header>
+    <div class="header-top">
+      <div>
+        <div class="header-title" id="selectedDayLabel">Сьогодні</div>
+        <div class="header-month" id="currentMonthLabel">Грудень 2026</div>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="icon-btn" onclick="openScheduleModal()" title="Налаштувати розклад">⚙️</button>
+        <button class="icon-btn" onclick="openManualAddModal()" title="Додати ДЗ вручну">＋</button>
+      </div>
+    </div>
+    <div class="week-strip" id="weekStrip"></div>
+  </header>
+
+  <main>
+    <!-- VIEW 1: HOME (Schedule + Homework) -->
+    <section id="view-home" class="view active">
+      <div class="section-header">
+        <div class="section-title">Розклад та завдання</div>
+        <button class="btn-small" onclick="openScheduleModal()">Змінити уроки</button>
+      </div>
+      <div id="lessonsContainer"></div>
+    </section>
+
+    <!-- VIEW 2: AI PARSER -->
+    <section id="view-ai" class="view">
+      <div class="section-header">
+        <div class="section-title">ШІ-розбір повідомлень</div>
+        <button class="btn-small" onclick="openApiModal()">API Ключ</button>
+      </div>
+      <div class="ai-box">
+        <div style="font-size:14px; color:var(--text-secondary);">
+          Встав сюди скопійовані повідомлення з Viber або надиктований через Siri текст. ШІ сам визначить предмет, завдання та дату.
+        </div>
+        <textarea id="aiInput" placeholder="Наприклад:&#10;Хімія - ст 107 впр 354&#10;На п'ятницю алгебра №245 та параграф 12&#10;Історія підготувати проєкт про Девіда Бові"></textarea>
+        <button class="btn-primary" id="parseBtn" onclick="analyzeHomework()">
+          <span>✨ Розібрати та додати в щоденник</span>
+        </button>
+        <div id="parsedResult" class="parsed-preview"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: CALENDAR -->
+    <section id="view-calendar" class="view">
+      <div class="section-header">
+        <div class="section-title" id="calMonthTitle">Календар</div>
+        <div style="display:flex; gap:6px;">
+          <button class="btn-small" onclick="changeMonth(-1)">◀</button>
+          <button class="btn-small" onclick="changeMonth(1)">▶</button>
+        </div>
+      </div>
+      <div class="calendar-grid" id="calendarGrid"></div>
+      <div style="margin-top:16px;">
+        <div class="section-title" style="margin-bottom:10px;">Завдання на вибрану дату</div>
+        <div id="calendarTasksList"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Bottom Tab Bar -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" onclick="switchView('home', this)">
+      <span class="nav-icon">📚</span>
+      <span>Щоденник</span>
+    </button>
+    <button class="nav-item" onclick="switchView('ai', this)">
+      <span class="nav-icon">✨</span>
+      <span>ШІ-помічник</span>
+    </button>
+    <button class="nav-item" onclick="switchView('calendar', this)">
+      <span class="nav-icon">📅</span>
+      <span>Календар</span>
+    </button>
+  </nav>
+
+  <!-- MODAL: Edit Schedule -->
+  <div class="modal-backdrop" id="scheduleModal">
+    <div class="modal-sheet">
+      <div class="section-header">
+        <div class="section-title">Розклад на <span id="schedDayName"></span></div>
+        <button class="btn-small" onclick="closeModal('scheduleModal')">Готово</button>
+      </div>
+      <p style="font-size:13px; color:var(--text-secondary); margin-top:0;">
+        Впиши предмети по порядку для цього дня тижня:
+      </p>
+      <div id="scheduleEditorList"></div>
+      <button class="btn-small" style="width:100%; padding:10px; margin-top:6px;" onclick="addScheduleSlot()">+ Додати урок</button>
+    </div>
+  </div>
+
+  <!-- MODAL: Manual Add Homework -->
+  <div class="modal-backdrop" id="manualModal">
+    <div class="modal-sheet">
+      <div class="section-header">
+        <div class="section-title">Нове завдання</div>
+        <button class="btn-small" onclick="closeModal('manualModal')">Закрити</button>
+      </div>
+      <input type="text" id="manSubject" class="input-field" placeholder="Предмет (напр. Хімія)">
+      <input type="text" id="manTask" class="input-field" placeholder="Завдання (напр. ст. 107, впр. 354)">
+      <input type="date" id="manDate" class="input-field">
+      <button class="btn-primary" onclick="saveManualTask()">Зберегти завдання</button>
+    </div>
+  </div>
+
+  <!-- MODAL: Gemini API Key -->
+  <div class="modal-backdrop" id="apiModal">
+    <div class="modal-sheet">
+      <div class="section-header">
+        <div class="section-title">Налаштування ШІ (Gemini API)</div>
+        <button class="btn-small" onclick="closeModal('apiModal')">Закрити</button>
+      </div>
+      <p style="font-size:13px; color:var(--text-secondary);">
+        Встав свій безкоштовний ключ із <b>Google AI Studio</b> для розумного розбору складних речень. Без ключа працює базовий вбудований парсер.
+      </p>
+      <input type="password" id="apiKeyInput" class="input-field" placeholder="AIzaSy...">
+      <button class="btn-primary" onclick="saveApiKey()">Зберегти ключ</button>
+    </div>
+  </div>
+
+  <script>
+    const DAYS_SHORT = ['Нд', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
+    const DAYS_FULL = ['Неділя', 'Понеділок', 'Вівторок', 'Середа', 'Четвер', 'Пʼятниця', 'Субота'];
+    const MONTHS = ['Січень', 'Лютий', 'Березень', 'Квітень', 'Травень', 'Червень', 'Липень', 'Серпень', 'Вересень', 'Жовтень', 'Листопад', 'Грудень'];
+
+    let selectedDate = new Date();
+    let calViewDate = new Date();
+
+    // Default Schedule (1 = Mon ... 5 = Fri)
+    const defaultSchedule = {
+      1: ['Алгебра', 'Українська мова', 'Хімія', 'Історія України', 'Англійська мова'],
+      2: ['Геометрія', 'Фізика', 'Біологія', 'Зарубіжна література', 'Інформатика'],
+      3: ['Алгебра', 'Хімія', 'Українська література', 'Географія', 'Англійська мова'],
+      4: ['Геометрія', 'Історія всесвітня', 'Фізика', 'Українська мова', 'Фізкультура'],
+      5: ['Хімія', 'Біологія', 'Англійська мова', 'Громадянська освіта', 'Мистецтво'],
+      6: [],
+      0: []
+    };
+
+    let schedule = JSON.parse(localStorage.getItem('hw_schedule')) || defaultSchedule;
+    let tasks = JSON.parse(localStorage.getItem('hw_tasks')) || [
+      { id: 1, subject: 'Хімія', text: 'ст. 107, впр. 354', date: formatDateISO(new Date()), done: false }
+    ];
+
+    function formatDateISO(d) {
+      const year = d.getFullYear();
+      const month = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    }
+
+    function saveState() {
+      localStorage.setItem('hw_schedule', JSON.stringify(schedule));
+      localStorage.setItem('hw_tasks', JSON.stringify(tasks));
+    }
+
+    // Render Top Strip (14 days around today)
+    function renderWeekStrip() {
+      const strip = document.getElementById('weekStrip');
+      strip.innerHTML = '';
+      const today = new Date();
+      const start = new Date(today);
+      start.setDate(today.getDate() - 2);
+
+      for (let i = 0; i < 14; i++) {
+        const d = new Date(start);
+        d.setDate(start.getDate() + i);
+        const iso = formatDateISO(d);
+        const isSelected = iso === formatDateISO(selectedDate);
+        const hasTasks = tasks.some(t => t.date === iso && !t.done);
+
+        const pill = document.createElement('div');
+        pill.className = `day-pill ${isSelected ? 'active' : ''}`;
+        pill.onclick = () => {
+          selectedDate = d;
+          renderAll();
+        };
+
+        pill.innerHTML = `
+          <span class="day-name">${DAYS_SHORT[d.getDay()]}</span>
+          <div class="day-circle">
+            ${d.getDate()}
+            ${hasTasks ? '<span class="day-dot"></span>' : ''}
+          </div>
+        `;
+        strip.appendChild(pill);
+      }
+
+      const isToday = formatDateISO(selectedDate) === formatDateISO(today);
+      document.getElementById('selectedDayLabel').textContent = isToday
+        ? `Сьогодні, ${DAYS_SHORT[selectedDate.getDay()]}`
+        : `${DAYS_FULL[selectedDate.getDay()]}, ${selectedDate.getDate()}`;
+      document.getElementById('currentMonthLabel').textContent = `${MONTHS[selectedDate.getMonth()]} ${selectedDate.getFullYear()}`;
+    }
+
+    // Render Main Schedule & Homework
+    function renderLessons() {
+      const container = document.getElementById('lessonsContainer');
+      container.innerHTML = '';
+      const iso = formatDateISO(selectedDate);
+      const dayIndex = selectedDate.getDay();
+      const dayLessons = schedule[dayIndex] || [];
+      const dayTasks = tasks.filter(t => t.date === iso);
+
+      const usedTaskIds = new Set();
+
+      if (dayLessons.length === 0 && dayTasks.length === 0) {
+        container.innerHTML = `
+          <div class="lesson-card" style="text-align:center; padding:28px 16px; color:var(--text-secondary);">
+            На цей день уроків у розкладі немає.<br>Натисни <b>«Змінити уроки»</b> або додай ДЗ через <b>ШІ-помічник</b>.
+          </div>`;
+        return;
+      }
+
+      dayLessons.forEach((subj, idx) => {
+        const matched = dayTasks.filter(t => t.subject.toLowerCase().includes(subj.toLowerCase()) || subj.toLowerCase().includes(t.subject.toLowerCase()));
+        matched.forEach(m => usedTaskIds.add(m.id));
+
+        const card = document.createElement('div');
+        card.className = 'lesson-card';
+        card.innerHTML = `
+          <div class="lesson-top">
+            <div>
+              <span class="lesson-num">${idx + 1}</span>
+              <span class="lesson-subject">${subj}</span>
+            </div>
+            <button class="btn-small" style="padding:3px 9px; font-size:12px;" onclick="quickAddForSubject('${subj}')">+ ДЗ</button>
+          </div>
+          <div class="hw-list">
+            ${matched.length > 0
+              ? matched.map(t => renderTaskRow(t)).join('')
+              : '<div class="no-hw">Завдань немає</div>'}
+          </div>
+        `;
+        container.appendChild(card);
+      });
+
+      // Unmatched tasks for this date
+      const extraTasks = dayTasks.filter(t => !usedTaskIds.has(t.id));
+      if (extraTasks.length > 0) {
+        const extraCard = document.createElement('div');
+        extraCard.className = 'lesson-card extra-card';
+        extraCard.innerHTML = `
+          <div class="lesson-top">
+            <span class="lesson-subject">Інші завдання на цей день</span>
+          </div>
+          <div class="hw-list">
+            ${extraTasks.map(t => renderTaskRow(t, true)).join('')}
+          </div>
+        `;
+        container.appendChild(extraCard);
+      }
+    }
+
+    function renderTaskRow(t, showSubject = false) {
+      return `
+        <div class="hw-item ${t.done ? 'done' : ''}">
+          <div class="hw-checkbox" onclick="toggleTask(${t.id})">${t.done ? '✓' : ''}</div>
+          <div class="hw-text">
+            ${showSubject ? `<span class="badge">${t.subject}</span>` : ''}
+            ${t.text}
+          </div>
+          <button class="hw-del" onclick="deleteTask(${t.id})">✕</button>
+        </div>
+      `;
+    }
+
+    function toggleTask(id) {
+      const t = tasks.find(x => x.id === id);
+      if (t) {
+        t.done = !t.done;
+        saveState();
+        renderAll();
+      }
+    }
+
+    function deleteTask(id) {
+      tasks = tasks.filter(x => x.id !== id);
+      saveState();
+      renderAll();
+    }
+
+    function quickAddForSubject(subj) {
+      document.getElementById('manSubject').value = subj;
+      document.getElementById('manTask').value = '';
+      document.getElementById('manDate').value = formatDateISO(selectedDate);
+      document.getElementById('manualModal').classList.add('open');
+    }
+
+    function openManualAddModal() {
+      document.getElementById('manSubject').value = '';
+      document.getElementById('manTask').value = '';
+      document.getElementById('manDate').value = formatDateISO(selectedDate);
+      document.getElementById('manualModal').classList.add('open');
+    }
+
+    function saveManualTask() {
+      const subject = document.getElementById('manSubject').value.trim() || 'Загальне';
+      const text = document.getElementById('manTask').value.trim();
+      const date = document.getElementById('manDate').value || formatDateISO(selectedDate);
+      if (!text) return;
+
+      tasks.push({ id: Date.now(), subject, text, date, done: false });
+      saveState();
+      closeModal('manualModal');
+      renderAll();
+    }
+
+    // Schedule Editor
+    function openScheduleModal() {
+      const dayIdx = selectedDate.getDay();
+      document.getElementById('schedDayName').textContent = DAYS_FULL[dayIdx];
+      renderScheduleEditor(dayIdx);
+      document.getElementById('scheduleModal').classList.add('open');
+    }
+
+    function renderScheduleEditor(dayIdx) {
+      const list = document.getElementById('scheduleEditorList');
+      list.innerHTML = '';
+      const arr = schedule[dayIdx] || [];
+      arr.forEach((subj, i) => {
+        const row = document.createElement('div');
+        row.className = 'sched-row';
+        row.innerHTML = `
+          <span style="width:20px; font-weight:600; color:var(--text-secondary);">${i + 1}.</span>
+          <input type="text" class="input-field" style="margin:0;" value="${subj}" onchange="updateSlot(${dayIdx}, ${i}, this.value)">
+          <button class="hw-del" onclick="removeSlot(${dayIdx}, ${i})">✕</button>
+        `;
+        list.appendChild(row);
+      });
+    }
+
+    function addScheduleSlot() {
+      const dayIdx = selectedDate.getDay();
+      if (!schedule[dayIdx]) schedule[dayIdx] = [];
+      schedule[dayIdx].push('Новий предмет');
+      saveState();
+      renderScheduleEditor(dayIdx);
+      renderLessons();
+    }
+
+    function updateSlot(dayIdx, idx, val) {
+      schedule[dayIdx][idx] = val.trim();
+      saveState();
+      renderLessons();
+    }
+
+    function removeSlot(dayIdx, idx) {
+      schedule[dayIdx].splice(idx, 1);
+      saveState();
+      renderScheduleEditor(dayIdx);
+      renderLessons();
+    }
+
+    // Calendar View
+    function renderCalendar() {
+      const grid = document.getElementById('calendarGrid');
+      grid.innerHTML = '';
+      const year = calViewDate.getFullYear();
+      const month = calViewDate.getMonth();
+      document.getElementById('calMonthTitle').textContent = `${MONTHS[month]} ${year}`;
+
+      ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Нд'].forEach(d => {
+        const h = document.createElement('div');
+        h.className = 'cal-head';
+        h.textContent = d;
+        grid.appendChild(h);
+      });
+
+      const firstDay = new Date(year, month, 1).getDay();
+      const offset = firstDay === 0 ? 6 : firstDay - 1;
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+      for (let i = 0; i < offset; i++) {
+        grid.appendChild(document.createElement('div'));
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const d = new Date(year, month, day);
+        const iso = formatDateISO(d);
+        const cell = document.createElement('div');
+        cell.className = 'cal-cell';
+        if (iso === formatDateISO(selectedDate)) cell.classList.add('selected');
+        if (tasks.some(t => t.date === iso && !t.done)) cell.classList.add('has-task');
+        cell.textContent = day;
+        cell.onclick = () => {
+          selectedDate = d;
+          renderAll();
+        };
+        grid.appendChild(cell);
+      }
+
+      const calList = document.getElementById('calendarTasksList');
+      const dayTasks = tasks.filter(t => t.date === formatDateISO(selectedDate));
+      calList.innerHTML = dayTasks.length
+        ? `<div class="lesson-card"><div class="hw-list">${dayTasks.map(t => renderTaskRow(t, true)).join('')}</div></div>`
+        : `<div style="color:var(--text-secondary); font-size:14px;">На ${selectedDate.getDate()} ${MONTHS[month].toLowerCase()} завдань немає.</div>`;
+    }
+
+    function changeMonth(delta) {
+      calViewDate.setMonth(calViewDate.getMonth() + delta);
+      renderCalendar();
+    }
+
+    // AI Analysis (Gemini API + Smart Local Fallback)
+    function openApiModal() {
+      document.getElementById('apiKeyInput').value = localStorage.getItem('gemini_api_key') || '';
+      document.getElementById('apiModal').classList.add('open');
+    }
+
+    function saveApiKey() {
+      const k = document.getElementById('apiKeyInput').value.trim();
+      localStorage.setItem('gemini_api_key', k);
+      closeModal('apiModal');
+    }
+
+    function findNextDateForSubject(subject) {
+      const today = new Date();
+      for (let i = 1; i <= 7; i++) {
+        const d = new Date(today);
+        d.setDate(today.getDate() + i);
+        const lessons = schedule[d.getDay()] || [];
+        if (lessons.some(l => l.toLowerCase().includes(subject.toLowerCase()))) {
+          return formatDateISO(d);
+        }
+      }
+      const tomorrow = new Date(today);
+      tomorrow.setDate(today.getDate() + 1);
+      return formatDateISO(tomorrow);
+    }
+
+    async function analyzeHomework() {
+      const rawText = document.getElementById('aiInput').value.trim();
+      if (!rawText) return;
+
+      const btn = document.getElementById('parseBtn');
+      const preview = document.getElementById('parsedResult');
+      btn.disabled = true;
+      btn.innerHTML = '<span>⏳ Аналізую...</span>';
+
+      const apiKey = localStorage.getItem('gemini_api_key');
+      let extracted = [];
+
+      if (apiKey) {
+        try {
+          const todayISO = formatDateISO(new Date());
+          const prompt = `Сьогодні ${todayISO}. Витягни всі домашні завдання з тексту шкільного чату. Ігноруй флуд. Поверни ТІЛЬКИ валідний JSON масив об'єктів формату: [{"subject": "Назва предмета", "text": "Суть завдання", "date": "YYYY-MM-DD"}]. Якщо дата не вказана, постав завтрашню дату (${formatDateISO(new Date(Date.now() + 86400000))}). Текст:
+${rawText}`;
+
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+          });
+          const data = await res.json();
+          const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
+          const cleanJson = reply.replace(/```json|```/g, '').trim();
+          extracted = JSON.parse(cleanJson);
+        } catch (e) {
+          console.error(e);
+          extracted = localFallbackParse(rawText);
+        }
+      } else {
+        extracted = localFallbackParse(rawText);
+      }
+
+      if (extracted.length === 0) {
+        preview.innerHTML = '<div class="preview-card">Не вдалося знайти завдання. Спробуй вказати назву предмета.</div>';
+      } else {
+        preview.innerHTML = extracted.map(item => {
+          tasks.push({
+            id: Date.now() + Math.random(),
+            subject: item.subject,
+            text: item.text,
+            date: item.date,
+            done: false
+          });
+          return `<div class="preview-card"><span class="badge">${item.subject}</span> <b>${item.date}</b>: ${item.text}</div>`;
+        }).join('');
+        saveState();
+        renderAll();
+        document.getElementById('aiInput').value = '';
+      }
+
+      btn.disabled = false;
+      btn.innerHTML = '<span>✨ Розібрати та додати в щоденник</span>';
+    }
+
+    function localFallbackParse(text) {
+      const knownSubjects = ['Хімія', 'Алгебра', 'Геометрія', 'Фізика', 'Біологія', 'Історія', 'Українська мова', 'Українська література', 'Англійська', 'Географія', 'Інформатика', 'Зарубіжна'];
+      const lines = text.split('
+').map(l => l.trim()).filter(Boolean);
+      const results = [];
+
+      lines.forEach(line => {
+        let foundSubj = knownSubjects.find(s => line.toLowerCase().includes(s.toLowerCase()));
+        if (!foundSubj && line.includes('-')) {
+          foundSubj = line.split('-')[0].trim();
+        }
+        if (foundSubj) {
+          const cleanTask = line.replace(new RegExp(foundSubj, 'i'), '').replace(/^[-:\s]+/, '').trim() || line;
+          results.push({
+            subject: foundSubj,
+            text: cleanTask,
+            date: findNextDateForSubject(foundSubj)
+          });
+        }
+      });
+      return results;
+    }
+
+    // Navigation & Modals
+    function switchView(viewName, btn) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById(`view-${viewName}`).classList.add('active');
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      btn.classList.add('active');
+      if (viewName === 'calendar') renderCalendar();
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function renderAll() {
+      renderWeekStrip();
+      renderLessons();
+      renderCalendar();
+    }
+
+    // Check URL query param for Siri / Shortcuts integration (?hw=...)
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('hw')) {
+      document.getElementById('aiInput').value = urlParams.get('hw');
+      switchView('ai', document.querySelectorAll('.nav-item')[1]);
+      setTimeout(analyzeHomework, 300);
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
